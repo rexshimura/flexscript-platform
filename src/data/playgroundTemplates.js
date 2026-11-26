@@ -825,40 +825,62 @@ console.log("Operate Multiply:", operate(10, 5, multiply));`
     },
     {
       id: 'func-7',
-      name: '7. Closures & Factory',
-      description: 'Functions retaining lexical scope from parent environment',
-      code: `// 7. Closures & Function Factories
-function createCounter(initial = 0) {
-  let count = initial; // Private state retained in closure
+      name: '7. Factory Pattern (Closures)',
+      description: 'Creational factory function encapsulating private state via closures',
+      code: `// 7. The Factory Pattern (Function Factory with Closures)
+function createUser(role, name) {
+  // Private encapsulated state
+  const createdAt = new Date().toLocaleTimeString();
+
   return {
-    increment: () => ++count,
-    decrement: () => --count,
-    getValue: () => count
+    name,
+    role,
+    getDetails: () => \`[\${role.toUpperCase()}] \${name} (Created: \${createdAt})\`,
+    hasAdminRights: () => role === 'admin'
   };
 }
 
-const counterA = createCounter(10);
-console.log("Counter A:", counterA.increment()); // 11
-console.log("Counter A:", counterA.increment()); // 12
-console.log("Counter A:", counterA.decrement()); // 11`
+const student = createUser('student', 'Alexander Vance');
+const instructor = createUser('admin', 'Arve Baes');
+
+console.log(student.getDetails());
+console.log(instructor.getDetails());
+console.log("Student has admin rights?:", student.hasAdminRights()); // false
+console.log("Instructor has admin rights?:", instructor.hasAdminRights()); // true`
     },
     {
       id: 'func-8',
-      name: '8. IIFE (Immediate Execution)',
-      description: 'Immediately Invoked Function Expression for scope isolation',
-      code: `// 8. Immediately Invoked Function Expression (IIFE)
-const appConfig = (() => {
-  const privateSecret = "KEY_98741";
-  const apiEndpoint = "https://api.flexscript.dev/v1";
+      name: '8. Singleton Pattern (Module)',
+      description: 'Single shared instance pattern utilizing an IIFE closure',
+      code: `// 8. The Singleton Pattern (IIFE Module Pattern)
+const DatabaseManager = (() => {
+  let instance = null;
+
+  function createInstance() {
+    return {
+      connectionId: "CONN_" + Math.floor(Math.random() * 9000 + 1000),
+      connectedAt: new Date().toISOString(),
+      query: (sql) => \`Query Executed: "\${sql}"\`
+    };
+  }
 
   return {
-    getEndpoint: () => apiEndpoint,
-    isValidKey: (testKey) => testKey === privateSecret
+    getInstance: () => {
+      if (!instance) {
+        instance = createInstance();
+      }
+      return instance;
+    }
   };
 })();
 
-console.log("API Endpoint:", appConfig.getEndpoint());
-console.log("Key Valid?", appConfig.isValidKey("KEY_98741"));`
+const dbA = DatabaseManager.getInstance();
+const dbB = DatabaseManager.getInstance();
+
+console.log("Connection A ID:", dbA.connectionId);
+console.log("Connection B ID:", dbB.connectionId);
+console.log("Are dbA and dbB identical Singleton instances in memory?:", dbA === dbB); // true!
+console.log(dbA.query("SELECT * FROM students WHERE id = '0000001'"));`
     },
     {
       id: 'func-9',

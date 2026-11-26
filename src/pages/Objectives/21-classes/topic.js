@@ -19,6 +19,7 @@ export const topic21 = {
     'Master the super keyword to invoke parent constructors (super()) and access parent methods (super.method()).',
     'Implement method overriding and polymorphism in derived child classes.',
     'Define class-level utilities and constants using static methods and static fields.',
+    'Implement creational design patterns: the Factory Pattern for dynamic object creation and the Singleton Pattern for unique application-wide instances.',
     'Inspect instance types across inheritance hierarchies using the instanceof operator.'
   ],
 
@@ -400,22 +401,132 @@ console.log("Total Orders Created (Static Counter):", Order.totalOrdersCount); /
     },
     {
       id: 'card-21-9',
-      title: 'Static Initialization Blocks & Factory Patterns',
-      description: 'Modern JavaScript (ES2022) introduced Static Initialization Blocks to execute complex setup logic for class-level properties:\n\n1. Static Initialization Blocks: static { ... }\n• A block of code inside the class that runs automatically when the class is evaluated and loaded by the JavaScript engine.\n• Can contain multi-line logic, try/catch statements, and conditional configurations.\n• Has privileged access to private fields and private methods of the class!\n• A class can define multiple static blocks; they execute sequentially in definition order.\n\n2. Advanced Factory Patterns:\nStatic factory methods provide descriptive alternatives to generic constructors:\n• Point.fromCartesian(x, y)\n• Point.fromPolar(radius, angle)\nUnlike constructors which must always return a fresh instance of the class, factory methods can return cached singletons, subclasses, or null.',
+      title: 'Design Patterns: The Factory Pattern',
+      description: 'The Factory Pattern is a creational design pattern that delegates and encapsulates the creation of objects without specifying the exact class to instantiate.\n\nWhy Use the Factory Pattern?\n1. Decoupling Creation Logic: Calling code relies on an abstract factory interface rather than tight coupling to concrete constructors.\n2. Dynamic Instantiation: The factory decides at runtime which class or object structure to construct based on parameters, configuration, or environment.\n3. Encapsulating Complex Setup: Pre-configures complex validation, permissions, and initial state cleanly before returning the instance.\n\nTypes of Factories in JavaScript:\n• Factory Functions: Standard functions returning customized object literals (often utilizing closures for private state).\n• Static Factory Classes: Dedicated factory classes with static methods (e.g. EmployeeFactory.create(type, name)).',
+      analogy: 'A Factory Pattern is like ordering at an automobile dealership: you tell the sales agent you want a "Sedan", "SUV", or "Truck", and the dealership factory handles the specialized assembly and delivery without you needing to build the engine parts yourself.',
+      codeSample: `// The Factory Pattern in Modern JavaScript:
+class Developer {
+  constructor(name) {
+    this.name = name;
+    this.role = "Software Engineer";
+  }
+  work() {
+    return \`\${this.name} writes robust, scalable JavaScript code.\`;
+  }
+}
+
+class Designer {
+  constructor(name) {
+    this.name = name;
+    this.role = "UI/UX Designer";
+  }
+  work() {
+    return \`\${this.name} crafts intuitive user interfaces and design systems.\`;
+  }
+}
+
+// Dedicated Factory Class:
+class EmployeeFactory {
+  static create(type, name) {
+    switch (type.toLowerCase()) {
+      case 'dev':
+      case 'developer':
+        return new Developer(name);
+      case 'design':
+      case 'designer':
+        return new Designer(name);
+      default:
+        throw new Error(\`Unknown employee role: "\${type}"\`);
+    }
+  }
+}
+
+// Client code requests objects from the factory:
+const member1 = EmployeeFactory.create('developer', 'Alexander');
+const member2 = EmployeeFactory.create('designer', 'Sophia');
+
+console.log("Member 1 Role:", member1.role);
+console.log("Member 1 Task:", member1.work());
+console.log("Member 2 Role:", member2.role);
+console.log("Member 2 Task:", member2.work());`,
+      keyTakeaway: 'The Factory Pattern abstracts object creation, allowing applications to produce polymorphic object variants cleanly based on input criteria.'
+    },
+    {
+      id: 'card-21-10',
+      title: 'Design Patterns: The Singleton Pattern',
+      description: 'The Singleton Pattern is a creational design pattern that ensures a class has only ONE instance throughout the entire application lifecycle, while providing a global access point to it.\n\nKey Characteristics of a Singleton:\n1. Controlled Instantiation: Subsequent calls to the constructor or getInstance() method always return the identical instance created first.\n2. Shared State: Essential for managing shared resources such as database connection pools, global state stores, audio managers, or configuration settings.\n3. Immutability: Typically frozen using Object.freeze() to prevent modifying or tampering with the singleton contract.\n\nImplementation in Modern JavaScript:\nUsing ES6 Classes, we store the single instance in a private static field (#instance). If an instance already exists, the constructor either returns the cached instance or throws an error to mandate getInstance().',
+      analogy: 'A Singleton is like the President of a University: throughout the academic term, there can only ever be one active President in office; every department requiring presidential sign-off consults that exact same individual.',
+      codeSample: `// The Singleton Pattern in Modern JavaScript:
+class DatabaseConnection {
+  // Private static instance storage:
+  static #instance = null;
+
+  constructor(host, port) {
+    // If instance already exists, prevent duplicate instantiation:
+    if (DatabaseConnection.#instance) {
+      throw new Error("Singleton Error: Instance already exists! Use DatabaseConnection.getInstance().");
+    }
+    this.host = host;
+    this.port = port;
+    this.connectedAt = new Date().toISOString();
+    this.queryCount = 0;
+
+    DatabaseConnection.#instance = this;
+  }
+
+  // Unified global access point:
+  static getInstance(host = "postgres.ctu.edu.ph", port = 5432) {
+    if (!DatabaseConnection.#instance) {
+      DatabaseConnection.#instance = new DatabaseConnection(host, port);
+    }
+    return DatabaseConnection.#instance;
+  }
+
+  executeQuery(sql) {
+    this.queryCount++;
+    return \`[Query #\${this.queryCount} on \${this.host}:\${this.port}]: \${sql}\`;
+  }
+}
+
+// 1. Fetching singleton instance:
+const db1 = DatabaseConnection.getInstance();
+console.log("db1 connected to:", db1.host);
+console.log(db1.executeQuery("SELECT * FROM students WHERE section = 'BSIT 4-B'"));
+
+// 2. Fetching another reference across another module:
+const db2 = DatabaseConnection.getInstance();
+console.log(db2.executeQuery("UPDATE students SET certified = true"));
+
+// 3. Verifying identical instance reference in memory:
+console.log("Are db1 and db2 the exact same instance in memory?:", db1 === db2); // true!
+console.log("Shared query count:", db2.queryCount); // 2
+
+// 4. Direct new invocation throws to safeguard singleton integrity:
+try {
+  new DatabaseConnection("rogue.host", 8080);
+} catch (err) {
+  console.log("Guarded Successfully:", err.message);
+}`,
+      keyTakeaway: 'The Singleton Pattern restricts class instantiation to a single shared object, guaranteeing coordinated global resource access.'
+    },
+    {
+      id: 'card-21-11',
+      title: 'Static Initialization Blocks (ES2022)',
+      description: 'Modern JavaScript (ES2022) introduced Static Initialization Blocks to execute complex setup logic for class-level properties:\n\n1. Static Initialization Blocks: static { ... }\n• A block of code inside the class that runs automatically when the class is evaluated and loaded by the JavaScript engine.\n• Can contain multi-line logic, try/catch statements, and conditional configurations.\n• Has privileged access to private fields and private methods of the class!\n• A class can define multiple static blocks; they execute sequentially in definition order.',
       analogy: 'A static initialization block is the pre-flight checklist performed by engineers before the airplane factory opens its doors to customers: testing alarms, calibrating equipment, and setting up initial power grids.',
       codeSample: `// Static Initialization Blocks (ES2022):
-class DatabaseConnection {
-  static #connectionPool = [];
+class AppRegistry {
+  static #systemKeys = [];
   static activeConfig;
 
   // Static Initialization Block:
   static {
     try {
-      // Complex multi-line initialization logic:
-      const defaultHost = "db.internal.cluster";
-      const defaultPort = 5432;
-      this.activeConfig = \`postgres://\${defaultHost}:\${defaultPort}/production\`;
-      console.log("Static Block: Database configured successfully.");
+      const defaultHost = "api.ctu-cict.edu.ph";
+      const defaultPort = 443;
+      this.activeConfig = \`https://\${defaultHost}:\${defaultPort}/v1\`;
+      this.#systemKeys.push("SECRET_INIT_KEY_2026");
+      console.log("Static Block: AppRegistry initialized successfully.");
     } catch (err) {
       console.error("Static Block Error:", err);
     }
@@ -426,11 +537,11 @@ class DatabaseConnection {
   }
 }
 
-console.log("Configured Database:", DatabaseConnection.getActiveConfig());`,
-      keyTakeaway: 'Static initialization blocks (static { ... }) allow multi-line setup and error handling for class-level properties when the class is defined.'
+console.log("Configured API:", AppRegistry.getActiveConfig());`,
+      keyTakeaway: 'Static initialization blocks (static { ... }) allow multi-line setup and error handling for class-level properties when the class is evaluated.'
     },
     {
-      id: 'card-21-10',
+      id: 'card-21-12',
       title: 'Classes Under the Hood: Prototypal Syntactic Sugar',
       description: 'To truly master JavaScript OOP, you must understand how ES6 Classes translate directly into prototype mechanics under the hood.\n\nWhat a Class Declaration Really Produces:\nWhen you write:\nclass Car {\n  constructor(brand) { this.brand = brand; }\n  drive() { return "Vroom"; }\n}\n\nThe JavaScript engine actually creates:\n1. A standard Constructor Function named Car.\n2. Attaches drive() to Car.prototype with descriptor { enumerable: false, writable: true, configurable: true }.\n3. Typeof verification: typeof Car evaluates to "function"!\n\nThe instanceof Operator Mechanics:\ninstanceof tests whether the prototype property of a constructor appears anywhere within the prototype chain of an object:\ncar instanceof Car $\\rightarrow$ checks if Object.getPrototypeOf(car) === Car.prototype.\ncar instanceof Object $\\rightarrow$ checks further up the chain to Object.prototype.',
       analogy: 'Writing a class in ES6 is typing high-level words on a modern keyboard, while the engine translates it into binary electrical pulses on the motherboard: the underlying hardware never changed, but developer ergonomics improved by 10x.',
@@ -512,6 +623,16 @@ console.log("batman instanceof Object?:", batman instanceof Object); // true`,
       front: 'What does the instanceof operator check?',
       back: 'It tests whether the prototype property of a constructor appears anywhere within the prototype chain of an object.',
       hint: 'Prototype chain test.'
+    },
+    {
+      front: 'What is the primary architectural purpose of the Factory Pattern?',
+      back: 'To abstract and encapsulate object creation, allowing the system to instantiate concrete classes dynamically without coupling client code to specific constructors.',
+      hint: 'Encapsulating object creation.'
+    },
+    {
+      front: 'What is the primary architectural purpose of the Singleton Pattern?',
+      back: 'To guarantee that a class has only ONE instance in memory throughout the entire application lifecycle and provide a global point of access to it.',
+      hint: 'Only one shared instance.'
     }
   ],
 
